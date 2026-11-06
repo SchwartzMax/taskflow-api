@@ -23,8 +23,10 @@ TABLES = {"users", "projects", "labels", "tasks", "comments"}
 @pytest.fixture
 def scratch_url(monkeypatch):
     """Отдельная база: миграции вверх-вниз не должны трогать общую тестовую."""
-    url = make_url(TEST_DATABASE_URL).set(database="taskflow_migrations").render_as_string(
-        hide_password=False
+    url = (
+        make_url(TEST_DATABASE_URL)
+        .set(database="taskflow_migrations")
+        .render_as_string(hide_password=False)
     )
     ensure_database(url)
     recreate_schema(url)
@@ -74,8 +76,7 @@ def test_upgrade_creates_indexes_and_constraints(scratch_url):
     }
     ondelete = {
         fk["constrained_columns"][0]: fk["options"].get("ondelete")
-        for fk in inspector.get_foreign_keys("tasks")
-        + inspector.get_foreign_keys("comments")
+        for fk in inspector.get_foreign_keys("tasks") + inspector.get_foreign_keys("comments")
     }
     assert ondelete == {
         "project_id": "CASCADE",

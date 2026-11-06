@@ -54,6 +54,4 @@ def test_constraint_name_for_foreign_key():
 def test_exception_without_orig_is_still_a_conflict():
     response = integrity_error_handler(None, ValueError("boom"))
     assert response.status_code == 409
-    assert json.loads(response.body) == {
-        "detail": "request violates a database constraint"
-    }
+    assert json.loads(response.body) == {"detail": "request violates a database constraint"}

@@ -112,8 +112,37 @@ Alembic берёт адрес базы из `DATABASE_URL`. Схема меня�
 |---|---|
 | `DATABASE_URL` | строка подключения SQLAlchemy; внутри compose указывает на хост `db` |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | учётные данные контейнера с базой |
+| `LOG_LEVEL` | уровень логов: `DEBUG`, `INFO` (по умолчанию), `WARNING`, `ERROR`, `CRITICAL` |
+| `LOG_FORMAT` | `text` (по умолчанию) или `json` — один объект на строку |
 
 Образец — в `.env.example`, реальный `.env` в репозиторий не попадает.
+
+## Логи
+
+Логи идут в stdout, уровень и формат задаются через окружение:
+
+```bash
+LOG_LEVEL=DEBUG LOG_FORMAT=json docker compose up
+```
+
+| Уровень | Что пишется |
+|---|---|
+| `DEBUG` | начало каждого запроса, список полей, которые меняет `PATCH` |
+| `INFO` | запуск приложения, успешные запросы с кодом и временем |
+| `WARNING` | ответы 4xx: не найдено (404), конфликт (409), ошибка данных (422) |
+| `ERROR` | необработанное исключение в запросе (ответ 500) с трассировкой |
+| `CRITICAL` | база недоступна: `/health` отвечает 503 |
+
+## CI
+
+`.github/workflows/ci.yml` запускается на push и pull request в `main` и `develop`
+и состоит из трёх независимых задач:
+
+1. `style` — `ruff format --check` и `ruff check`;
+2. `analysis` — статический анализ типов `mypy`;
+3. `tests` — `pytest` на PostgreSQL 16 с порогом покрытия 100%.
+
+Те же проверки локально: `ruff format --check . && ruff check . && mypy && pytest`.
 
 ## Тесты
 

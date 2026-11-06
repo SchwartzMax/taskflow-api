@@ -30,9 +30,7 @@ def create_label(payload: LabelCreate, session: Session = Depends(get_session)):
 
 
 @router.patch("/{label_id}", response_model=LabelRead)
-def update_label(
-    label_id: int, payload: LabelUpdate, session: Session = Depends(get_session)
-):
+def update_label(label_id: int, payload: LabelUpdate, session: Session = Depends(get_session)):
     label = get_or_404(session, Label, label_id)
     apply_changes(label, payload)
     session.commit()

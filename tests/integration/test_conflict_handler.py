@@ -21,7 +21,10 @@ def test_restrict_violation_names_the_constraint(client, api):
     detail = response.json()["detail"]
     assert detail.endswith(": comments_author_id_fkey")
     assert detail.startswith(
-        ("related row is missing or still in use", "request violates a database constraint")
+        (
+            "related row is missing or still in use",
+            "request violates a database constraint",
+        )
     )
 
 

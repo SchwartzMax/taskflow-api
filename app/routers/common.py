@@ -1,3 +1,4 @@
+import logging
 from typing import TypeVar
 
 from fastapi import HTTPException
@@ -7,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.models import Base
 
 ModelT = TypeVar("ModelT", bound=Base)
+log = logging.getLogger("taskflow.db")
 
 
 def get_or_404(session: Session, model: type[ModelT], obj_id: int) -> ModelT:
@@ -17,5 +19,7 @@ def get_or_404(session: Session, model: type[ModelT], obj_id: int) -> ModelT:
 
 
 def apply_changes(obj: Base, payload: BaseModel) -> None:
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    changes = payload.model_dump(exclude_unset=True)
+    log.debug("%s: меняем поля %s", type(obj).__name__, sorted(changes))
+    for field, value in changes.items():
         setattr(obj, field, value)

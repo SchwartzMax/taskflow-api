@@ -12,7 +12,7 @@ def test_health_checks_database(client):
     assert response.json() == {"status": "ok"}
 
 
-def test_health_fails_when_database_is_down():
+def test_health_returns_503_when_database_is_down():
     class BrokenSession:
         def execute(self, *args, **kwargs):
             raise OperationalError("select 1", {}, Exception("connection refused"))
@@ -20,7 +20,7 @@ def test_health_fails_when_database_is_down():
     app.dependency_overrides[get_session] = lambda: BrokenSession()
     try:
         broken = TestClient(app, raise_server_exceptions=False)
-        assert broken.get("/health").status_code == 500
+        assert broken.get("/health").status_code == 503
     finally:
         app.dependency_overrides.clear()
 

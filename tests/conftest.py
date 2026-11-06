@@ -89,7 +89,11 @@ def api(client):
                 task_id = self.task()["id"]
             if author_id is None:
                 author_id = self.user()["id"]
-            body = {"task_id": task_id, "author_id": author_id, "body": "готово"} | fields
+            body = {
+                "task_id": task_id,
+                "author_id": author_id,
+                "body": "готово",
+            } | fields
             response = client.post("/v1/comments", json=body)
             assert response.status_code == 201, response.text
             return response.json()

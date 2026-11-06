@@ -31,7 +31,11 @@ def test_task_lifecycle_from_creation_to_removal(http):
     assert task["status"] == "open"
 
     comment = post(
-        http, "/v1/comments", task_id=task["id"], author_id=admin["id"], body="  срочно  "
+        http,
+        "/v1/comments",
+        task_id=task["id"],
+        author_id=admin["id"],
+        body="  срочно  ",
     )
     assert comment["body"] == "срочно"
 
@@ -82,8 +86,12 @@ def test_removing_assignee_and_label_keeps_the_task(http):
     label = post(http, "/v1/labels", name="idea")
     project = post(http, "/v1/projects", name="P")
     task = post(
-        http, "/v1/tasks", project_id=project["id"], title="T",
-        assignee_id=user["id"], label_id=label["id"],
+        http,
+        "/v1/tasks",
+        project_id=project["id"],
+        title="T",
+        assignee_id=user["id"],
+        label_id=label["id"],
     )
 
     http.delete(f"/v1/users/{user['id']}")

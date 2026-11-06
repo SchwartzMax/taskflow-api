@@ -15,9 +15,7 @@ def reload_config(monkeypatch):
 def test_database_url_defaults_to_local_postgres(monkeypatch, reload_config):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     config = reload_config()
-    assert config.DATABASE_URL == (
-        "postgresql+psycopg://taskflow:taskflow@localhost:5432/taskflow"
-    )
+    assert config.DATABASE_URL == ("postgresql+psycopg://taskflow:taskflow@localhost:5432/taskflow")
 
 
 def test_database_url_comes_from_environment(monkeypatch, reload_config):
