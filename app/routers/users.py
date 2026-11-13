@@ -30,9 +30,7 @@ def create_user(payload: UserCreate, session: Session = Depends(get_session)):
 
 
 @router.patch("/{user_id}", response_model=UserRead)
-def update_user(
-    user_id: int, payload: UserUpdate, session: Session = Depends(get_session)
-):
+def update_user(user_id: int, payload: UserUpdate, session: Session = Depends(get_session)):
     user = get_or_404(session, User, user_id)
     apply_changes(user, payload)
     session.commit()

@@ -112,8 +112,63 @@ Alembic берёт адрес базы из `DATABASE_URL`. Схема меня�
 |---|---|
 | `DATABASE_URL` | строка подключения SQLAlchemy; внутри compose указывает на хост `db` |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | учётные данные контейнера с базой |
+| `LOG_LEVEL` | уровень логов: `DEBUG`, `INFO` (по умолчанию), `WARNING`, `ERROR`, `CRITICAL` |
+| `LOG_FORMAT` | `text` (по умолчанию) или `json` — один объект на строку |
 
 Образец — в `.env.example`, реальный `.env` в репозиторий не попадает.
+
+## Логи
+
+Логи идут в stdout, уровень и формат задаются через окружение:
+
+```bash
+LOG_LEVEL=DEBUG LOG_FORMAT=json docker compose up
+```
+
+| Уровень | Что пишется |
+|---|---|
+| `DEBUG` | начало каждого запроса, список полей, которые меняет `PATCH` |
+| `INFO` | запуск приложения, успешные запросы с кодом и временем |
+| `WARNING` | ответы 4xx: не найдено (404), конфликт (409), ошибка данных (422) |
+| `ERROR` | необработанное исключение в запросе (ответ 500) с трассировкой |
+| `CRITICAL` | база недоступна: `/health` отвечает 503 |
+
+## CI
+
+`.github/workflows/ci.yml` запускается на push и pull request в `main` и `develop`
+и состоит из трёх задач:
+
+1. `style` — `ruff format --check`;
+2. `analysis` — `ruff check` и статический анализ типов `mypy`;
+3. `tests` — запускается после первых двух: миграции Alembic, `pytest` на PostgreSQL 16
+   с порогом покрытия 100% и сборка Docker-образа.
+
+При push в `main` образ дополнительно публикуется в GitHub Container Registry
+(`ghcr.io/<владелец>/taskflow-api:<sha коммита>`). В pull request образ только собирается.
+
+Те же проверки локально: `ruff format --check . && ruff check . && mypy && pytest`.
+
+## Тесты
+
+```bash
+pip install -r requirements-dev.txt
+docker compose -f docker-compose.test.yml up -d
+pytest
+```
+
+Тестам нужен PostgreSQL: адрес берётся из `TEST_DATABASE_URL`, по умолчанию это
+`postgresql+psycopg://taskflow:taskflow@localhost:5433/taskflow_test` (его поднимает
+`docker-compose.test.yml`). Базу и схему тесты создают сами, схема накатывается миграциями.
+`pytest` падает, если покрытие `app/` и `alembic/` ниже 100%.
+
+| Папка | Что проверяет |
+|---|---|
+| `tests/unit` | схемы, обработчик конфликтов, хелперы, конфиг, без базы |
+| `tests/db` | ограничения, каскады и миграции на настоящем PostgreSQL |
+| `tests/integration` | все эндпоинты через `TestClient` с реальной базой |
+| `tests/e2e` | сценарии по HTTP к запущенному uvicorn |
+
+Отдельный слой: `pytest -m unit`, `-m db`, `-m integration`, `-m e2e`.
 
 ## Структура
 
@@ -126,6 +181,7 @@ app/
   errors.py      конфликты базы отдаются как 409
   routers/       по файлу на ресурс
 alembic/         миграции
+tests/           unit, db, integration, e2e
 Dockerfile
 docker-compose.yml
 ```

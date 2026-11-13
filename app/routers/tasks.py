@@ -39,9 +39,7 @@ def create_task(payload: TaskCreate, session: Session = Depends(get_session)):
 
 
 @router.patch("/{task_id}", response_model=TaskRead)
-def update_task(
-    task_id: int, payload: TaskUpdate, session: Session = Depends(get_session)
-):
+def update_task(task_id: int, payload: TaskUpdate, session: Session = Depends(get_session)):
     task = get_or_404(session, Task, task_id)
     apply_changes(task, payload)
     session.commit()
