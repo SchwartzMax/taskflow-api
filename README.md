@@ -136,11 +136,15 @@ LOG_LEVEL=DEBUG LOG_FORMAT=json docker compose up
 ## CI
 
 `.github/workflows/ci.yml` запускается на push и pull request в `main` и `develop`
-и состоит из трёх независимых задач:
+и состоит из трёх задач:
 
-1. `style` — `ruff format --check` и `ruff check`;
-2. `analysis` — статический анализ типов `mypy`;
-3. `tests` — `pytest` на PostgreSQL 16 с порогом покрытия 100%.
+1. `style` — `ruff format --check`;
+2. `analysis` — `ruff check` и статический анализ типов `mypy`;
+3. `tests` — запускается после первых двух: миграции Alembic, `pytest` на PostgreSQL 16
+   с порогом покрытия 100% и сборка Docker-образа.
+
+При push в `main` образ дополнительно публикуется в GitHub Container Registry
+(`ghcr.io/<владелец>/taskflow-api:<sha коммита>`). В pull request образ только собирается.
 
 Те же проверки локально: `ruff format --check . && ruff check . && mypy && pytest`.
 
